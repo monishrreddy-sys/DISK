@@ -2,8 +2,6 @@
 Creates a 'demo_folder' full of messy files (duplicates, temp files, cache
 folders, one huge old video) so you can demo disk_analyzer.py safely.
 
-Run:  python make_demo.py
-Then: python disk_analyzer.py demo_folder
 """
 
 import os

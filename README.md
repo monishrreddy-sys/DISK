@@ -1,136 +1,162 @@
-# Disk Space Analyzer & Cleanup Advisor
+# Disk Space Analyzer and Cleanup Advisor
 
-**Subject:** Operating Systems (mini project)
-**Language:** Python 3.6+ (standard library only, nothing to install)
+A Python-based Operating Systems project that analyzes disk usage, identifies storage consumption patterns, detects duplicate files, and provides recommendations for freeing up disk space.
 
-## 1. What is this project?
+## 1. Project Overview
 
-A command-line tool that **scans a folder, shows where your disk space is going, and then advises what you can clean up**.
+Disk Space Analyzer is a utility designed to help users understand how storage is being consumed within a directory.
 
-It answers questions such as:
+It recursively scans directories, collects file metadata, categorizes files, identifies large and duplicate files, and suggests potential cleanup opportunities.
 
-- How full is my disk?
-- Which file types, folders and files take the most space?
-- Which files are safe to delete (temp files, caches)?
-- Which files are duplicates, and how much space would removing the extra copies free?
-- Which huge files have not been touched for months?
+The project focuses on applying Operating Systems concepts such as file systems, file metadata, inodes, directory traversal, and disk space management.
 
-> The tool is **read-only**. It only reports and advises. It never deletes or modifies anything, so it is safe to run on any folder.
+## 2. Features
 
-## 2. Files in this project
+- **Directory Scanning:** Recursively scans directories and their subdirectories.
+- **Disk Usage Report:** Displays total, used, and available disk space.
+- **File Categorization:** Groups files into Images, Videos, Documents, Code, and Other.
+- **Largest Files:** Identifies and displays the five largest files.
+- **Duplicate Detection:** Uses SHA-256 hashing to identify files with identical contents.
+- **Temporary File Detection:** Identifies temporary files and commonly recreated cache directories.
+- **Old File Detection:** Identifies large files that have not been modified for more than 180 days.
+- **Cleanup Recommendations:** Estimates the amount of storage that could potentially be recovered.
 
-| File | Purpose |
-|------|---------|
-| `disk_analyzer.py` | The main program |
-| `make_demo.py` | Creates a messy `demo_folder` so you can demonstrate the tool safely |
-| `README.md` | This document |
+## 3. Technologies Used
 
-## 3. How to run
+| Technology | Purpose |
+|---|---|
+| Python 3 | Core programming language |
+| os | Directory traversal and file system interaction |
+| shutil | Disk usage information |
+| stat | File type identification |
+| hashlib | SHA-256 file hashing |
+| time | File modification time analysis |
+| collections | Efficient grouping using defaultdict |
 
-**Step 1 - check Python is installed**
+No external Python packages are required.
 
+## 4. Project Structure
+
+```text
+Disk-Space-Analyzer/
+│
+├── test1.py          # Main disk analyzer
+├── make_demo.py      # Generates sample files for testing
+├── demo_folder/      # Generated demo directory
+└── README.md
 ```
-python --version        (Windows)
-python3 --version       (Linux / macOS)
+
+## 5. How It Works
+
+The analyzer operates in three main stages:
+
+### Stage 1: Scan
+
+- Traverses the selected directory using `os.walk()`.
+- Collects file metadata using `os.lstat()`.
+- Identifies regular files.
+- Uses device IDs and inode numbers to avoid counting hard-linked files multiple times.
+
+### Stage 2: Report
+
+- Retrieves disk usage information.
+- Calculates storage consumption by file category.
+- Displays the five largest files.
+
+### Stage 3: Cleanup Advice
+
+- Identifies temporary files and cache directories.
+- Detects duplicate files using SHA-256 hashes.
+- Identifies large files that have not been modified for 180 days.
+- Calculates the estimated recoverable storage.
+
+**Note:** The application provides recommendations only. It does not automatically delete files.
+
+## 6. How to Run
+
+### Prerequisites
+
+- Python 3 installed.
+- Git (optional, for cloning the repository).
+
+### Step 1: Clone the repository
+
+```bash
+git clone <repository-url>
+cd Disk-Space-Analyzer
 ```
 
-You need version 3.6 or newer. Get it from https://www.python.org if missing.
+### Step 2: Generate demo data
 
-**Step 2 - open a terminal in the project folder** (the folder that contains `disk_analyzer.py`).
-
-**Step 3 - try the demo (recommended for your presentation)**
-
-```
+```bash
 python make_demo.py
-python disk_analyzer.py demo_folder
 ```
 
-(Use `python3` instead of `python` on Linux / macOS.)
+This creates a `demo_folder` containing sample files, duplicate images, temporary files, cache directories, and a large old video.
 
-**Step 4 - analyze a real folder**
+### Step 3: Run the analyzer
 
-```
-python disk_analyzer.py "C:\Users\YourName\Downloads"     (Windows)
-python3 disk_analyzer.py ~/Downloads                      (Linux / macOS)
-```
-
-Start with a small folder such as Downloads or Documents. Scanning a whole drive works too but can take a while.
-
-### Options
-
-| Option | Meaning | Default |
-|--------|---------|---------|
-| `path` | Folder to analyze | current folder |
-| `--top N` | How many rows to show in the "largest" lists | 10 |
-| `--large-mb N` | Files this big (in MB) count as "large" | 100 |
-| `--old-days N` | Files not modified for this many days count as "old" | 180 |
-
-Example: `python disk_analyzer.py ~/Downloads --large-mb 50 --old-days 90 --top 15`
-
-## 4. What the output looks like
-
-The report has five sections:
-
-1. **Disk overview** - total / used / free space of the partition, with a bar and a warning when it is nearly full.
-2. **Space by file type** - Images, Videos, Audio, Documents, Archives, Code, Other.
-3. **Largest folders**
-4. **Largest files**
-5. **Cleanup advisor** - recommendations with a risk label:
-   - `SAFE` - low risk (cache folders, temp/backup/log files, empty files)
-   - `REVIEW` - check it yourself first (duplicate files, large old files)
-
-Sample (from the demo folder):
-
-```
-5. CLEANUP ADVISOR
-
-  [SAFE] Cache / build folders
-      Found: 2   Can free: 3.2 MB
-      Why:   Tools (Python, Node, browsers) recreate these automatically.
-      -    3.0 MB  project/node_modules
-      -  200.0 KB  project/__pycache__
-
-  [REVIEW] Duplicate files (>= 1 MB)
-      Found: 1   Can free: 4.0 MB
-      Why:   Same content (same SHA-256 hash). Keep one copy, remove the rest.
-      -    4.0 MB  3 identical copies:
-                       = downloads/holiday_copy.jpg
-                       = backup/holiday (1).jpg
-                       = photos/holiday.jpg
-
-  [REVIEW] Large files (>= 100 MB) not modified for 180+ days
-      Found: 1   Can free: 110.0 MB
-      -  110.0 MB  videos/old_lecture.mp4
-
-  Potentially reclaimable space: 118.8 MB
+```bash
+python test1.py demo_folder
 ```
 
-## 5. How it works (algorithm)
+To analyze another directory:
 
-1. **Scan** - `os.walk()` visits every directory. For each file, `os.lstat()` reads its metadata (size, last-modified time, inode).
-2. **Aggregate** - each file's size is added to its own folder and to all parent folders, giving the total size of every folder.
-3. **Classify** - files are grouped by extension into types.
-4. **Advise** - each file is put into at most one cleanup category (so the totals never overlap):
-   cache folders -> empty files -> temp/backup/log files -> duplicates -> large old files.
-5. **Find duplicates** in two stages: group files by size first (cheap), then compute a SHA-256 hash only for files that share a size (expensive). Same hash = same content.
+```bash
+python test1.py "path/to/your/folder"
+```
 
-## 6. Operating System concepts demonstrated
+If no directory is specified, the program scans the current working directory.
 
-| Concept | Where it appears in the project |
-|---------|----------------------------------|
-| **File system & directory tree** | `os.walk()` traverses the hierarchy of directories |
-| **File metadata / inode** | `os.lstat()` gives size, modification time, inode number and device |
-| **Hard links** | Two names can share one inode (same data on disk). The program tracks `(device, inode)` so shared data is counted only once |
-| **Symbolic links** | Symlinks are not followed (`lstat`, `follow_links` off), which avoids infinite loops such as a link that points to its own parent |
-| **Disk partition usage** | `shutil.disk_usage()` asks the OS for total / used / free space of the partition |
-| **Permissions & error handling** | Folders that the OS denies access to are skipped and counted instead of crashing the program |
-| **Buffered I/O** | Files are hashed in 1 MB chunks, so a multi-GB file does not need multi-GB of RAM |
-| **Timestamps** | "Old" files are detected with the modification time (`mtime`). Access time is not used because many systems turn it off or update it lazily to save disk writes |
-| **Empty files & inodes** | A 0-byte file frees no space when deleted but still occupies a file-system entry |
+## 7. Sample Testing Scenarios
 
-## 7. Limitations
+The demo generator creates different scenarios to test the analyzer:
 
-- Sizes are the **logical file size**. The real space used on disk is a bit larger because file systems allocate whole blocks (for example 4 KB). Even a 1-byte file uses one block.
-- Duplicate detection only checks files of 1 MB or more, to stay fast.
-- Rules are based on file names and extensions, so they are a **guide**, not a guarantee. That is why risky categories are marked `REVIEW`.
-- The tool does not delete anything. Deleting is left to the user on purpose.
+| Test scenario | Expected behaviour |
+|---|---|
+| Identical photographs | Detects duplicate files |
+| Large old video | Recommends reviewing the file |
+| `.tmp` and `.log` files | Identifies potential temporary files |
+| `__pycache__` directory | Identifies cache files |
+| `node_modules` directory | Identifies potentially removable dependencies |
+| Normal documents | Includes them in storage reports |
+
+## 8. Operating Systems Concepts Applied
+
+This project demonstrates the practical application of:
+
+1. **File Systems:** Understanding directory structures and file organization.
+2. **Directory Traversal:** Recursively accessing files and subdirectories.
+3. **File Metadata:** Retrieving file size, modification time, and other attributes.
+4. **Inodes:** Identifying files at the filesystem level and handling hard links.
+5. **Disk Space Management:** Understanding total, used, and available storage.
+6. **File Handling:** Reading files in binary mode and processing their contents.
+7. **File Timestamps:** Using modification times to identify older files.
+
+## 9. Limitations
+
+- File categories are based on predefined extensions.
+- Only regular files are included in the scan.
+- Duplicate detection uses SHA-256 hashing and considers files of at least 1 MB.
+- Cleanup recommendations are rule-based.
+- Actual recoverable disk space may differ from the estimated value due to filesystem allocation, sparse files, and hard links.
+- The analyzer does not automatically delete files.
+
+## 10. Future Enhancements
+
+- Graphical user interface for better visualization.
+- Interactive storage usage charts.
+- Configurable cleanup rules.
+- More comprehensive file type classification.
+- Safe cleanup functionality with user confirmation.
+- Improved scanning performance for large directories.
+
+## 11. Project Objective
+
+The primary objective is to demonstrate how Operating Systems interact with files, directories, metadata, and storage resources through a practical Python application.
+
+---
+
+**Academic Project:** Operating Systems  
+**Project Title:** Disk Space Analyzer and Cleanup Advisor  
+**Language:** Python 3
